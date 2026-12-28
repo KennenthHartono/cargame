@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <title>Lintas Senja</title>
-<meta name="claude:search" content="Game balap mobil 3D di browser, dibuat dengan three.js. Enam sirkuit di pulau karst dengan suasana senja, fajar, siang, badai, malam, dan gunung api. Ada karier 12 acara, balapan bebas, lawan bayangan, drift, nitro, garasi dengan empat mobil dan upgrade, serta 12 teknik grafis yang bisa dinyalakan satu per satu. Arcade racing, street racer, drift game.">
-<meta name="description" content="Game balap mobil 3D langsung di browser. Enam sirkuit, empat mobil, drift, nitro, dan karier 12 acara.">
+<meta name="claude:search" content="Game balap mobil 3D di browser, dibuat dengan three.js. Enam sirkuit di pulau karst dengan suasana senja, fajar, siang, badai, malam, dan gunung api. Ada karier 12 acara, balapan bebas, lawan bayangan, drift, nitro, garasi dengan empat mobil, kejar-kejaran polisi, main berdua, arena hancur-hancuran, jelajah pulau, replay, mode foto, modifikasi mobil, serta 12 teknik grafis yang bisa dinyalakan satu per satu. Arcade racing, street racer, drift game.">
+<meta name="description" content="Game balap mobil 3D langsung di browser. Enam sirkuit, empat mobil, drift, kejar polisi, main berdua, hancur-hancuran, dan jelajah pulau.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff5230'/%3E%3Cpath d='M4 20l3-1 4-6h9l4 5 4 1v4H4z' fill='%23fff6ec'/%3E%3Ccircle cx='10' cy='23' r='3'/%3E%3Ccircle cx='23' cy='23' r='3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,500;0,600;1,600;1,700&display=swap">
@@ -25,25 +25,30 @@
 
 <section class="scr" id="s-menu"><div class="bank sh"><span id="mStar"></span><span id="mCr"></span></div>
  <div class="col"><h1 class="sh">Lintas Senja</h1><p class="sh" id="load">Menggelar aspal di tepi laut…</p>
- <nav><button class="pri" id="go" disabled>Memuat</button><button data-go="karier">Karier</button><button data-go="bebas">Balapan bebas</button><button data-go="garasi">Garasi</button><button data-go="lab">12 teknik grafis</button><button data-go="set">Pengaturan</button></nav></div></section>
+ <nav><button class="pri" id="go" disabled>Memuat</button><button data-go="karier">Karier</button><button data-go="bebas">Balapan bebas</button><button data-go="mode" class="new">Mode seru</button><button data-go="garasi">Garasi</button><button data-go="lab">12 teknik grafis</button><button data-go="set">Pengaturan</button></nav></div></section>
 
 <section class="scr full" id="s-karier" hidden><header><h2>Karier</h2><button data-go="menu">Kembali</button></header><div id="evs"></div></section>
 <section class="scr full" id="s-bebas" hidden><header><h2>Balapan bebas</h2><button data-go="menu">Kembali</button></header>
  <div class="opt"><div class="seg" id="fMode"></div><div class="seg" id="fLap"></div></div><div id="cards"></div></section>
 
-<section class="scr" id="s-garasi" hidden><div class="panel"><header><h2>Garasi</h2><button data-go="menu">Kembali</button></header><p class="money"><b id="hCr"></b> kredit</p><div id="cars"></div><h3>Warna</h3><div id="paints"></div><div class="seg" id="strp"></div><h3 id="uH">Upgrade</h3><div id="ups"></div></div></section>
+<section class="scr full" id="s-mode" hidden><header><h2>Mode seru</h2><button data-go="menu">Kembali</button></header><div id="mds"></div></section>
+
+<section class="scr" id="s-garasi" hidden><div class="panel"><header><h2>Garasi</h2><button data-go="menu">Kembali</button></header><p class="money"><b id="hCr"></b> kredit</p><div id="cars"></div><h3>Warna</h3><div id="paints"></div><h3>Corak</h3><div class="seg w" id="strp"></div><div id="modx"><div class="cl"><label for="mCol">Warna bebas<input type="color" id="mCol"></label><label for="mAcc">Warna corak<input type="color" id="mAcc"></label></div><h3>Jenis cat</h3><div class="seg" id="mFin"></div><h3>Pelek</h3><select id="mRim" aria-label="Model pelek"></select><div class="bul" id="mRc"></div><h3>Tinggi</h3><div class="seg" id="mLow"></div><h3>Kaca film</h3><div class="seg w" id="mFilm"></div><h3>Neon kolong</h3><div class="bul" id="mNeon"></div><button id="mAsli">Kembalikan ke asli</button></div><h3 id="uH">Upgrade</h3><div id="ups"></div><h3 id="crdH">Pembuat model 3D</h3><p id="crd"></p></div></section>
 
 <section class="scr" id="s-lab" hidden><div class="panel"><header><h2>12 teknik grafis</h2><button data-go="back">Kembali</button></header><p>Matikan satu per satu dan lihat bedanya. Saat balapan, pakai tombol 1 sampai =.</p><div class="two"><button id="all1">Semua nyala</button><button id="all0">Semua mati</button></div><div id="list"></div><button class="pri" id="demo">Putar demo otomatis</button></div></section>
 
 <section class="scr" id="s-set" hidden><div class="panel"><header><h2>Pengaturan</h2><button data-go="back">Kembali</button></header>
  <label for="vm">Musik</label><input type="range" id="vm" min="0" max="1" step=".05"><label for="vs">Efek suara</label><input type="range" id="vs" min="0" max="1" step=".05">
  <h3>Kesulitan</h3><div class="seg" id="diff"></div><h3>Kamera</h3><div class="seg" id="view"></div><h3>Kualitas grafis</h3><div class="seg" id="qual"></div>
- <button class="sw" role="switch" id="lin">Garis panduan di aspal<i></i></button><button class="sw" role="switch" id="abs">Bantuan rem di tikungan<i></i></button><button class="sw" role="switch" id="shk">Guncangan kamera<i></i></button><button class="sw" role="switch" id="fps">Tampilkan FPS<i></i></button>
+ <button class="sw" role="switch" id="lin">Garis panduan di aspal<i></i></button><button class="sw" role="switch" id="abs">Bantuan rem di tikungan<i></i></button><button class="sw" role="switch" id="shk">Guncangan kamera<i></i></button><button class="sw" role="switch" id="dmg">Bodi bisa penyok<i></i></button><button class="sw" role="switch" id="fps">Tampilkan FPS<i></i></button>
  <h3>Kontrol</h3><div id="keys"></div><button id="full">Layar penuh</button><button id="reset">Hapus progres</button></div></section>
 
-<section class="scr" id="s-pause" hidden><div class="col"><h1 class="sh">Jeda</h1><nav><button class="pri" id="res">Lanjut balapan</button><button id="again">Ulang dari awal</button><button data-go="lab">12 teknik grafis</button><button data-go="set">Pengaturan</button><button id="out">Keluar ke menu</button></nav></div></section>
+<section class="scr" id="s-pause" hidden><div class="col"><h1 class="sh">Jeda</h1><nav><button class="pri" id="res">Lanjut balapan</button><button id="again">Ulang dari awal</button><button id="pRe">Putar ulang</button><button id="pFo">Mode foto</button><button data-go="lab">12 teknik grafis</button><button data-go="set">Pengaturan</button><button id="out">Keluar ke menu</button></nav></div></section>
 
-<section class="scr full" id="s-result" hidden><div class="res"><h1 id="rT"></h1><p id="rP"></p><div id="rS"></div><dl id="rD"></dl><nav><button class="pri" id="rN"></button><button id="rA">Ulangi</button><button data-go="garasi">Garasi</button><button data-go="menu">Menu</button></nav></div></section>
+<section class="scr full" id="s-result" hidden><div class="res"><h1 id="rT"></h1><p id="rP"></p><div id="rS"></div><dl id="rD"></dl><nav><button class="pri" id="rN"></button><button id="rR" hidden>Lihat tabrakan terparah</button><button id="rA">Ulangi</button><button data-go="garasi">Garasi</button><button data-go="menu">Menu</button></nav></div></section>
+<div id="film" hidden><input type="range" id="fSl" min="0" max="1000" aria-label="Posisi rekaman"><div><button id="fPl">Tahan</button><button id="fLj">Laju 1x</button><button id="fKm">Kamera: Otomatis</button><button id="fFo">Mode foto</button><button id="fTu">Tutup</button></div></div>
+<div id="foto" hidden><p>Seret untuk memutar, gulir atau cubit untuk mendekat.</p><label>Lensa<input type="range" id="oZ" min="14" max="85"></label><label>Miring<input type="range" id="oM" min="-.5" max=".5" step=".01"></label><label>Tinggi<input type="range" id="oT" min="0" max="2.6" step=".02"></label><label>Geser<input type="range" id="oG" min="-3" max="3" step=".05"></label><div class="seg w" id="oF"></div><div class="two"><button id="oS">Selesai</button><button class="pri" id="oA">Ambil foto</button></div></div>
+<div id="hasil" hidden><img id="hG" alt="Hasil foto"><div><p>Klik kanan atau tahan gambarnya, lalu pilih simpan.</p><button id="hT">Kembali</button></div></div>
 <div id="fpsv" class="sh" hidden></div>
 <script type="module" src="js/main.js"></script>
 </body></html>

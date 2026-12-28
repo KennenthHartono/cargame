@@ -1,6 +1,8 @@
 // Mobil. Bodi dibentuk dari siluet (kurva z -> tinggi/lebar), lalu detail halus (lampu, kaca, celah panel, kisi)
 // digambar di kanvas per sisi dan diproyeksikan ke bodi. Depan = -z, satuan meter.
 import {THREE,V3,U,patch,lerp,clamp,ss,touch} from './core.js';
+import {dmgUni,DENT,DENT_V,DENT_F,SCRATCH,NORMAL} from './penyok.js';
+import {exUni,REGION,CUT,CORAK,LAPIS,TPO} from './kulit.js';
 import {build,box,cyl,disc,craftMat,W2} from './craft.js';
 const BODY='#ffffff',ACC='#ff00ff',BLK='#0b0c0e',CHR='#c4c7ca',GRY='#2a2c30';
 /* T: siluet garis tengah, B: garis bahu, gr: setengah lebar atap, Lf/Lr: panjang lengkung bumper, wn: jendela samping */
@@ -129,13 +131,13 @@ export const wheelMat=craftMat(0,{key:'wheel'}).m;
 /* ---------- pantulan lingkungan yang bergerak ---------- */
 export const REF={tCube:{value:null},uCube:{value:0}};
 /* ---------- cat, kaca, lampu ---------- */
-export function carMat(){const u={uPaint:{value:new V3(.8,.1,.05)},uAcc:{value:new V3(1,1,1)},uBrk:{value:0},uStr:{value:0},uDirt:{value:.35},uHit:{value:0},uNum:{value:-1},uSp:{value:new THREE.Vector4()},uPl:{value:0},tA:{value:null},tB:{value:null},tDg:{value:digT},...REF};
- const mk=gl=>{const m=patch(new THREE.MeshPhysicalMaterial({vertexColors:true,clearcoat:1,clearcoatRoughness:.04,metalness:1,roughness:.4,side:gl?THREE.FrontSide:THREE.DoubleSide,transparent:!!gl,depthWrite:!gl}),{nocol:1,mask:0,fog:'.6',vdecl:'attribute vec3 aM;varying vec3 vM;',vert:'vM=aM;',
+export function carMat(){const u={uPaint:{value:new V3(.8,.1,.05)},uAcc:{value:new V3(1,1,1)},uBrk:{value:0},uStr:{value:0},uDirt:{value:.35},uHit:{value:0},uNum:{value:-1},uSp:{value:new THREE.Vector4()},uPl:{value:0},tA:{value:null},tB:{value:null},tDg:{value:digT},tPo:TPO,...dmgUni(),...exUni(),...REF};
+ const mk=gl=>{const m=patch(new THREE.MeshPhysicalMaterial({vertexColors:true,clearcoat:1,clearcoatRoughness:.04,metalness:1,roughness:.4,side:gl?THREE.FrontSide:THREE.DoubleSide,transparent:!!gl,depthWrite:!gl}),{nocol:1,mask:0,fog:'.6',begin:DENT_V,vdecl:DENT+'attribute vec3 aM;varying vec3 vM;',vert:'vO=position;vM=aM;',
  decl:`#define GLASS ${gl?1:0}
- varying vec3 vM;uniform sampler2D tA,tB,tDg;uniform samplerCube tCube;uniform float uCube;uniform vec3 uPaint,uAcc;uniform vec4 uSp;uniform float uBrk,uStr,uDirt,uNight,uHit,uNum,uPl;float cc=0.,mtl=0.,gls=0.,rgh=.4;vec3 bmp=vec3(0.);
+ varying vec3 vM;uniform sampler2D tA,tB,tDg;uniform samplerCube tCube;uniform float uCube;uniform vec3 uPaint,uAcc;uniform vec4 uSp;uniform float uBrk,uStr,uDirt,uNight,uHit,uNum,uPl,uFin;uniform vec4 uGl;uniform vec3 uNeon;uniform sampler2D tPo;${REGION}${DENT_F}float cc=0.,mtl=0.,gls=0.,rgh=.4,crk=0.;vec3 bmp=vec3(0.);
  // uSp: z depan, z belakang, tinggi plat, z tengah pintu. Pilih proyeksi menurut arah permukaan.
  vec2 uvS(vec3 p){return vec2((p.z+2.5)*400.,(1.5-p.y)*400.)/2048.;}vec2 uvT(vec3 p){return vec2((p.z+2.5)*400.,600.+max(abs(p.x),.005)*400.)/2048.;}vec2 uvF(vec3 p){return vec2(max(abs(p.x),.004)*640.,1024.+(1.5-p.y)*640.)/2048.;}`,
- color:`float bd=step(2.9,vColor.r+vColor.g+vColor.b),ac=step(.9,vColor.r)*step(vColor.g,.05)*step(.9,vColor.b)*step(vM.z,.1);vec3 c=mix(vColor*vColor*.35+vColor*.65,uAcc,ac);rgh=vM.x;mtl=vM.y;cc=ac;float lit=0.,x=abs(vO.x);vec3 gx=dFdx(vO),gy=dFdy(vO);gx.x*=sign(vO.x);gy.x*=sign(vO.x);vec3 an=abs(vON);vec4 B=vec4(.5,.3,0.,0.);
+ color:CUT+`float bd=step(2.9,vColor.r+vColor.g+vColor.b),ac=step(.9,vColor.r)*step(vColor.g,.05)*step(.9,vColor.b)*step(vM.z,.1);vec3 c=mix(vColor*vColor*.35+vColor*.65,uAcc,ac);rgh=vM.x;mtl=vM.y;cc=ac;float lit=0.,x=abs(vO.x);vec3 gx=dFdx(vO),gy=dFdy(vO);gx.x*=sign(vO.x);gy.x*=sign(vO.x);vec3 an=abs(vON);vec4 B=vec4(.5,.3,0.,0.);
  if(!gl_FrontFacing){if(GLASS==1)discard;}
  if(bd>.5){vec2 q;int f=0;if(vO.z<uSp.x&&vON.z<-.32&&an.z>an.x*.55)f=2;else if(vO.z>uSp.y&&vON.z>.42&&an.z>an.x*.6)f=3;else if(an.x>an.y*.62)f=1;
   q=f==1?uvS(vO):f==0?uvT(vO):uvF(vO)+vec2(f==3?704./2048.:0.,0.);
@@ -144,18 +146,22 @@ export function carMat(){const u={uPaint:{value:new V3(.8,.1,.05)},uAcc:{value:n
   if(dist<16.){float e=1.6/2048.;float hu=textureGrad(tB,q+vec2(e,0.),dx,dy).r-textureGrad(tB,q-vec2(e,0.),dx,dy).r,hv=textureGrad(tB,q+vec2(0.,e),dx,dy).r-textureGrad(tB,q-vec2(0.,e),dx,dy).r;float s=sign(vO.x);bmp=f==1?vec3(0.,hv,-hu):f==0?vec3(-hv*s,0.,-hu):vec3(-hu*s,hv,0.);bmp*=(1.-dist/16.)*.85;}
   float pt=A.a;vec3 tc=pow(A.rgb,vec3(2.2)),pc=uPaint;
   if(uStr>.5&&uStr<1.5)pc=mix(pc,uAcc,smoothstep(.008,.0,abs(x-.22)-.10)*step(f==1?1.:0.,.5));
-  if(uStr>1.5&&f==1){float b=vO.y-(.40+.06*vO.z);pc=mix(pc,uAcc,smoothstep(.006,.0,abs(b)-.055)+smoothstep(.004,.0,abs(b-.095)-.012));}
-  if(uNum>=0.&&f==1){vec2 n=vec2((vO.z-uSp.w)*-sign(vO.x),vO.y-.60);float r=length(n);float w=smoothstep(.198,.192,r);pc=mix(pc,vec3(.86,.85,.81),w);vec2 k=n/vec2(.125,.22)+vec2(0.,.5);k.y=1.-k.y;if(abs(k.x)<1.&&k.y>0.&&k.y<1.){float d=k.x<0.?floor(uNum/10.):mod(uNum,10.);float t=texture2D(tDg,vec2((d+.5+(fract(k.x+1.)-.5)*.86)/10.,k.y)).r;pc=mix(pc,vec3(.03),w*t);}}
+  if(uStr>1.5&&uStr<2.5&&f==1){float b=vO.y-(.40+.06*vO.z);pc=mix(pc,uAcc,smoothstep(.006,.0,abs(b)-.055)+smoothstep(.004,.0,abs(b-.095)-.012));}
+  ${CORAK}
+  if(uNum>=0.&&uStr<8.&&f==1){vec2 n=vec2((vO.z-uSp.w)*-sign(vO.x),vO.y-.60);float r=length(n);float w=smoothstep(.198,.192,r);pc=mix(pc,vec3(.86,.85,.81),w);vec2 k=n/vec2(.125,.22)+vec2(0.,.5);k.y=1.-k.y;if(abs(k.x)<1.&&k.y>0.&&k.y<1.){float d=k.x<0.?floor(uNum/10.):mod(uNum,10.);float t=texture2D(tDg,vec2((d+.5+(fract(k.x+1.)-.5)*.86)/10.,k.y)).r;pc=mix(pc,vec3(.03),w*t);}}
   vec4 fk=texture2D(tN,vO.xz*31.+vO.y*23.);pc*=1.+tNOISE*(fk.a-.5)*.20*smoothstep(7.,1.5,dist);
   vec4 n=texture2D(tN,vO.zy*.55+vO.x*.2);float dt=uDirt*tNOISE*(1.-smoothstep(.10,.50,vO.y-.28*n.r))*pt;pc=mix(pc,vec3(.17,.13,.09),dt*.55);
-  c=mix(tc,pc,pt);rgh=mix(B.g,.34+dt*.4,pt);mtl=mix(step(.62,dot(tc,vec3(.33)))*step(B.g,.25)*(1.-B.a),.32*(1.-dt),pt);cc=max(pt*(1.-dt*.8),step(B.g,.13)*.9);lit=B.a;
+  c=mix(tc,pc,pt);rgh=mix(B.g,.34+dt*.4,pt);mtl=mix(step(.62,dot(tc,vec3(.33)))*step(B.g,.25)*(1.-B.a),.32*(1.-dt),pt);cc=max(pt*(1.-dt*.8),step(B.g,.13)*.9);lit=B.a;if(pt>.5){${LAPIS}}
   if(f==3&&uPl>0.){vec2 k=(vec2(vO.x,vO.y-uSp.z))/vec2(.036,.075);float i=floor(k.x+3.);if(i>=0.&&i<6.&&abs(k.y)<.5&&pt<.5&&tc.r>.5){float d=mod(floor(uPl/pow(7.,i))+i*3.,10.);float t=texture2D(tDg,vec2((d+.5+(fract(k.x)-.5)*.9)/10.,.5-k.y)).r;c=mix(c,vec3(.02),t);}}
-  if(gls>.5){c=vec3(.006,.009,.010);rgh=.05;mtl=0.;cc=1.;}
+  if(gls>.5){c=mix(vec3(.006,.009,.010),uGl.rgb,uGl.a);rgh=.05;mtl=0.;cc=1.;}
  }else if(GLASS==1)discard;
  if(!gl_FrontFacing&&bd>.5){c=vec3(.012);cc=0.;mtl=0.;rgh=.9;lit=0.;bmp=vec3(0.);}
- diffuseColor.rgb=GLASS==1?c:c;float tl=lit*step(0.,vO.z),hl=lit*step(vO.z,0.)*step(.4,c.g);glow+=tl*c*vec3(1.,.5,.4)*(.8+uNight*3.+uBrk*13.)+hl*c*(.9+uNight*13.)+step(.5,vM.z)*step(vM.z,.6)*vec3(1.,.93,.78)*(.35+uNight*9.)+uHit*vec3(1.);
+ if(GLASS==1){if(uDn>0){crk=crack(vO,length(fwidth(vO)));c=mix(c,vec3(.75,.80,.82),crk);rgh=mix(rgh,.6,crk);}}else ${SCRATCH('bd>.5&&B.a<.3')}
+ if(uDn>0)lit*=1.-smoothstep(.16,.34,dK);
+ glow+=uNeon*smoothstep(.34,.08,vO.y)*.10;
+ diffuseColor.rgb=c;float tl=lit*step(0.,vO.z),hl=lit*step(vO.z,0.)*step(.4,c.g);glow+=tl*c*vec3(1.,.5,.4)*(.8+uNight*3.+uBrk*13.)+hl*c*(.9+uNight*13.)+step(.5,vM.z)*step(vM.z,.6)*vec3(1.,.93,.78)*(.35+uNight*9.)+uHit*vec3(1.);
  if(bd<.5)cav=mix(1.,.55,step(vO.y,.9)*step(x,.62)*step(abs(vO.z-.2),.9));`,
- rough:'roughnessFactor=mix(.5,clamp(rgh,.04,1.),tROUGH);',normal:'normal=normalize(normal-tNORM*normalMatrix*bmp);',
+ rough:'roughnessFactor=mix(.5,clamp(rgh,.04,1.),tROUGH);',normal:'normal=normalize(normal-tNORM*normalMatrix*bmp);'+NORMAL,
  phys:'material.clearcoat*=cc*tROUGH;material.clearcoatRoughness=.03;',
  light:`reflectedLight.directDiffuse*=1.;`},u);
  const o=m.onBeforeCompile;m.onBeforeCompile=s=>{o(s);s.fragmentShader=s.fragmentShader.replace('varying vec3 vM;','varying vec3 vM;uniform mat3 normalMatrix;').replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(.1,mtl,tROUGH);')
@@ -165,6 +171,6 @@ export function carMat(){const u={uPaint:{value:new V3(.8,.1,.05)},uAcc:{value:n
   clearcoatRadiance=mix(clearcoatRadiance,min(e,vec3(6.)),k);
   #endif
   radiance=mix(radiance,textureLod(tCube,Rw,2.5+roughnessFactor*4.).rgb,k*(1.-roughnessFactor*.6));}`)
-  .replace('gl_FragColor.a=0.0;',gl?'{float fr=pow(1.-clamp(dot(normalize((vec4(normal,0.)*viewMatrix).xyz),wV),0.,1.),3.);gl_FragColor.a=clamp(.42+.55*fr+dot(gl_FragColor.rgb,vec3(.3)),0.,.97);}':'gl_FragColor.a=0.0;')};
+  .replace('gl_FragColor.a=0.0;',gl?'{float fr=pow(1.-clamp(dot(normalize((vec4(normal,0.)*viewMatrix).xyz),wV),0.,1.),3.);gl_FragColor.a=clamp(.42+.52*uGl.a+.55*fr+dot(gl_FragColor.rgb,vec3(.3))+crk*.8,0.,.97);}':'gl_FragColor.a=0.0;')};
  m.userData.key=gl?'carglass':'car';return m};
  const m=mk(0),gm=mk(1);m.u=u;m.glass=gm;return m}

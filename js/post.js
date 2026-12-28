@@ -48,7 +48,7 @@ void main(){float g=uT[11];vec2 o=v-.5,w=v;vec3 c;
  f=mix(f,f*vec3(.86,1.0,1.10)+vec3(0.,.010,.018),smoothstep(.5,.0,l));f=mix(f,f*vec3(1.07,1.,.90),smoothstep(.35,.95,l));
  f=mix(vec3(l),f,1.14);f=mix(f,f*f*(3.-2.*f),.28);f*=1.-.42*smoothstep(.28,.95,length(o*vec2(min(asp,1.5),1.)));
  c=mix(raw,clamp(f,0.,1.),g);c=srgb(c);c+=(ign(gl_FragCoord.xy+fract(uTime*7.)*91.)-.5)*mix(.004,.028,g);gl_FragColor=vec4(c,1.);}`,{tC:u(rtMB.texture),tB:u(rtU[0].texture),tY:u(rtR.texture),sp:u(new THREE.Vector2),asp:u(1),hurt:u(0),ex:u(1),occ:u(0),rain:u(0),boost:u(0),ry3:u(new V3()),shk:u([0,1,2,3].map(()=>new THREE.Vector4())),heat:u(new THREE.Vector4()),tN:U.tN,px:u(new THREE.Vector2)});
-function pass(m,rt){qm.material=m;R.setRenderTarget(rt);R.render(qs,qc)}
+function pass(m,rt,vx=0){qm.material=m;R.setRenderTarget(rt);if(!rt&&gfx.split)R.setViewport(vx*gfx.pw,0,gfx.pw,gfx.ph);R.render(qs,qc)}
 
 
 /* ---------- ukuran & kualitas ---------- */
@@ -56,8 +56,8 @@ export const Q_NAMES=['Otomatis','Tinggi','Sedang','Hemat'];
 export const gfx={q:store.get('q',0),scale:1,W:1,H:1,fps:60};
 const tier=()=>gfx.q||(touch?3:gfx.scale<.62?3:gfx.scale<.85?2:1);
 let lastTier=0;
-export function resize(){const W=gfx.W=innerWidth,H=gfx.H=innerHeight,t=lastTier=tier();const dpr=Math.min(devicePixelRatio||1,gfx.q===1?2:1.5),k=gfx.q?(t===3?Math.min(1,dpr*.7):dpr*(t===2?.85:1)):dpr*gfx.scale*(touch?.8:1);
- const w=Math.max(2,W*k|0),h=Math.max(2,H*k|0);R.setPixelRatio(1);R.setSize(w,h,false);rtS?.depthTexture.dispose();rtS?.dispose();
+export function resize(){const sp=gfx.split?2:1,W=gfx.W=innerWidth/sp,H=gfx.H=innerHeight,t=lastTier=tier();const dpr=Math.min(devicePixelRatio||1,gfx.q===1?2:1.5),k=gfx.q?(t===3?Math.min(1,dpr*.7):dpr*(t===2?.85:1)):dpr*gfx.scale*(touch?.8:1);
+ const w=Math.max(2,W*k|0),h=Math.max(2,H*k|0);R.setPixelRatio(1);R.setSize(w*sp,h,false);gfx.pw=w;gfx.ph=h;rtS?.depthTexture.dispose();rtS?.dispose();
  rtS=new THREE.WebGLRenderTarget(w,h,{type:HF,samples:t===1?4:t===2?2:0,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType)});
  rtMB.setSize(w,h);const s=d=>[Math.max(1,w/d|0),Math.max(1,h/d|0)];rtAO.setSize(...s(2));rtB.forEach((r,i)=>r.setSize(...s(2<<i)));rtU.forEach((r,i)=>r.setSize(...s(2<<i)));rtR.setSize(...s(4));reflRT.setSize(...s(t===1?1.6:t===2?2:3));
  const sm=t===1?2048:1024;if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);sun.shadow.map?.dispose();sun.shadow.map=null}
@@ -71,14 +71,14 @@ export function autoScale(raw){if(raw>.1||warm-->0)return;acc+=raw;if(++cnt<45)r
  if(Math.abs(o-gfx.scale)>.02)resize()}
 
 /* ---------- satu frame ---------- */
-const pCam=new V3(),pR=new THREE.Matrix4(),mA=new THREE.Matrix4(),mB=new THREE.Matrix4();let first=true,fr=0;
-export const cutCam=()=>{first=true};
-export function render(P,jet,dt,hurt,hide){fr++;lights(P.focus);if(hide)updReflect(P,hide,lastTier===1?2:lastTier===2?1:0);
+const pCs=[new V3(),new V3()],pRs=[new THREE.Matrix4(),new THREE.Matrix4()],mA=new THREE.Matrix4(),mB=new THREE.Matrix4();const firsts=[true,true];let fr=0;
+export const cutCam=()=>{firsts.fill(true)};
+export function render(P,jet,dt,hurt,hide,vi=0){const pCam=pCs[vi],pR=pRs[vi];if(!vi)fr++;lights(P.focus);if(hide&&!vi)updReflect(P,hide,lastTier===1?2:lastTier===2?1:0);
  if(T[6]>.01&&(lastTier!==3||fr%2))renderReflection();
  R.shadowMap.autoUpdate=lastTier!==3||fr%2===0;R.setRenderTarget(rtS);R.clear();R.render(scene,cam);
  /* matriks relatif kamera supaya presisi terjaga walau sudah terbang ratusan kilometer */
  iP.copy(cam.projectionMatrixInverse);mA.copy(cam.matrixWorldInverse).setPosition(0,0,0);mB.multiplyMatrices(cam.projectionMatrix,mA);iVP.copy(mB).invert();
- if(first){pR.copy(mB);pCam.copy(cam.position);first=false}pVP.copy(pR).multiply(mA.makeTranslation(cam.position.x-pCam.x,cam.position.y-pCam.y,cam.position.z-pCam.z));
+ if(firsts[vi]){pR.copy(mB);pCam.copy(cam.position);firsts[vi]=false}pVP.copy(pR).multiply(mA.makeTranslation(cam.position.x-pCam.x,cam.position.y-pCam.y,cam.position.z-pCam.z));
  mAO.uniforms.pf.value=.5/Math.tan(cam.fov*Math.PI/360);mMB.uniforms.sh.value=clamp(.55*(1/60)/Math.max(dt,.004),.15,1.6)*(1+P.boost*.45);
  if(lastTier!==3)pass(mAO,rtAO);else{R.setRenderTarget(rtAO);R.setClearColor(0xffffff,1);R.clear();R.setClearColor(0,0)}
  pass(mMB,rtMB);pass(mBr,rtB[0]);for(let i=1;i<5;i++){mDn.uniforms.tC.value=rtB[i-1].texture;mDn.uniforms.px.value.set(1/rtB[i-1].width,1/rtB[i-1].height);pass(mDn,rtB[i])}
@@ -87,5 +87,5 @@ export function render(P,jet,dt,hurt,hide){fr++;lights(P.focus);if(hide)updRefle
  const f=mF.uniforms;f.sp.value.copy(sp);f.asp.value=cam.aspect;f.ex.value=1+(env.ex-1)*T[4];f.ry3.value.copy(env.ray);f.rain.value=env.def.rain||0;f.boost.value=P.boost;f.hurt.value=hurt;f.occ.value=on*T[4]*(env.def.rain?0:1)*(Math.abs(va.x)<1.1&&Math.abs(va.y)<1.1?1:0);
  for(let i=0;i<4;i++){const q=shocks[i],o=f.shk.value[i];if(!q){o.w=0;continue}const d=q.p.distanceTo(cam.position);va.copy(q.p).project(cam);const r=q.t*150*Math.sqrt(q.z)/Math.max(d,30);o.set(va.x*.5+.5,va.y*.5+.5,r,va.z>1?0:Math.pow(1-q.t/.9,2)*Math.min(1,q.z*70/Math.max(d,40)))}
  va.set(0,.4,2.6).applyMatrix4(jet.matrixWorld);const hd=va.distanceTo(cam.position);va.project(cam);f.heat.value.set(va.x*.5+.5,va.y*.5+.5,Math.min(.3,1.1/hd),jet.visible&&va.z<1?P.boost*.8:0);
- pass(mF,null);pR.copy(mB);pCam.copy(cam.position)}
+ pass(mF,null,vi);pR.copy(mB);pCam.copy(cam.position)}
 export {mF};

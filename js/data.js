@@ -1,11 +1,15 @@
 // Isi permainan: mobil, warna, upgrade, kesulitan, dan acara karier. Setel keseimbangan dari sini.
+import {ASLI} from './mobil.js';
 export const CARS=[
  {nm:'Rana',ds:'Hatchback reli. Lincah dan mudah ditaklukkan.',cost:0,v:66,a:14.5,g:24.5,n:1,st:[2,3,4]},
  {nm:'Sriti',ds:'Coupe ringan yang paling jago drift.',cost:3200,v:71,a:15.5,g:25.5,n:1.15,st:[3,3,5]},
  {nm:'Banteng',ds:'Otot mentah. Kencang di jalan lurus, berat di tikungan.',cost:6500,v:78,a:18,g:24,n:1.1,st:[4,5,2]},
  {nm:'Komodo',ds:'Hypercar. Cepat di mana saja, asal kamu berani.',cost:14000,v:84,a:19.5,g:27.5,n:1.2,st:[5,5,5]}];
+if(ASLI.length)CARS.push(...ASLI);
 export const PAINTS=[['Koral','#e8432a','#fff4e4'],['Gading','#ece6da','#c81f18'],['Toska','#0f7f80','#f6d9a8'],['Kunyit','#f2ab1d','#1b1d20'],['Arang','#23262b','#ff5b3a'],['Laut','#1c4f9c','#ece6da'],['Pandan','#3f8f3c','#f2e9c8'],['Merah putih','#d31b1b','#ffffff']];
-export const STRIPES=['Polos','Garis tengah','Garis samping'];
+export const STRIPES=['Polos','Garis tengah','Garis samping'],STRIPES2=[...STRIPES,'Dua warna','Api','Kotak pudar','Kilat','Kamuflase'];
+/* modif: hanya tampilan */
+export const FINISH=['Kilap','Doff','Krom','Mutiara'],TINGGI=['Standar','Ceper','Rebah'],LOW=[0,.045,.085],FILM=[['Bening',null],['Gelap','#020303',.6],['Hitam','#010101',1],['Biru','#04233f',.8],['Merah','#3a0408',.8],['Emas','#4a3206',.8]],NEON=[['Mati',''],['Biru','#1866ff'],['Ungu','#a020ff'],['Merah','#ff1a22'],['Hijau','#18ff62'],['Putih','#dfe8ff'],['Kuning','#ffb010']],RIMC=[['Asli',''],['Perak','#c9ced2'],['Hitam','#0c0d0f'],['Perunggu','#8a5a2a'],['Emas','#d9a33a'],['Merah','#c21a16'],['Putih','#f2f2ee'],['Biru','#1c55c8']];
 export const COST=[600,1300,2600,4600];
 export const UPG={
  eng:{nm:'Mesin',ds:'kecepatan puncak',v:[0,.02,.04,.062,.085],f:v=>'+'+Math.round(v*100)+'%'},
