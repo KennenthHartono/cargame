@@ -17,7 +17,10 @@ export const mend=c=>{mend0(c);utuh(c);c.kotor=true};
 const va=new V3(),vb=new V3(),vc=new V3(),M=new THREE.Matrix4(),M2=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler();
 /* ---------- simpanan ---------- */
 const FRESH=()=>({cr:0,own:CARS.length>R0?CARS.map((_,i)=>i):[0],car:CARS.length>R0?R0:0,up:CARS.map(()=>({eng:0,acc:0,grp:0,nit:0})),paint:CARS.map((_,i)=>[0,5,4,2][i]??-1),stripe:CARS.map(()=>0),stars:EVENTS.map(()=>0),best:TRACKS.map(()=>0),tut:false,done:false});
-export const save=Object.assign({...FRESH(),diff:1,shake:true,dmg:true,car2:CARS.length>R0?R0+1:1,rec:{polisi:0,derby:0,koin:[]},mod:{},view:0,abs:true,line:true},store.get('save',{}));export const persist=()=>store.set('save',save);
+export const save=Object.assign({...FRESH(),diff:1,shake:true,dmg:true,car2:CARS.length>R0?R0+1:1,rec:{polisi:0,derby:0,koin:[]},mod:{},view:0,abs:true,line:true},store.get('save',{}));
+/* simpanan dari versi dengan jumlah mobil berbeda: lengkapi atau buang yang tidak ada */
+{const f=FRESH(),n=CARS.length;for(const k of['up','paint','stripe']){const a=Array.isArray(save[k])?save[k]:[];save[k]=f[k].map((d,i)=>a[i]??d)}save.own=n>R0?f.own:save.own.filter(i=>i<n);if(!(save.car<n)||!save.own.includes(save.car))save.car=f.car;if(!(save.car2<n))save.car2=1}
+export const persist=()=>store.set('save',save);
 export const wipe=()=>{Object.assign(save,FRESH());persist();TRACKS.forEach((_,i)=>store.set('ghost'+i,null))};
 export const starsN=()=>save.stars.reduce((a,b)=>a+b,0),unlocked=i=>i===0||save.stars[i-1]>0,trackOpen=()=>true;
 
